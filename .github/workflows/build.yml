@@ -1,0 +1,122 @@
+name: Build Karavolt
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'native/**'
+      - 'desktop/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instala o SDK do Android
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Chave fixa de assinatura
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            mkdir -p "$HOME/.android"
+            echo "$KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
+          fi
+
+      - name: Monta o projeto Android
+        run: |
+          mkdir -p native/www dist
+          cp native/native-shim.js native/www/
+          node native/inject.js index.html native/www/index.html
+          cd native
+          npm init -y > /dev/null
+          npm install @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6
+          npx cap add android
+          sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#&\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />#' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+
+      - name: Gera o APK
+        working-directory: native/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/dist/Karavolt.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Karavolt-Android
+          path: dist/Karavolt.apk
+
+  windows:
+    runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Gera o .exe do Windows
+        shell: bash
+        run: |
+          cp native/native-shim.js desktop/
+          node native/inject.js index.html desktop/index.html
+          cd desktop
+          npm install
+          npx electron-builder --win portable --publish never
+          mkdir -p ../dist
+          mv dist/*.exe ../dist/Karavolt-Windows.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Karavolt-Windows
+          path: dist/Karavolt-Windows.exe
+
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: arquivos
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: latest
+          name: Karavolt (última versão)
+          body: |
+            ⚡ Karavolt: karaokê com letras sincronizadas, duelo com amigos, nota por voz e busca no YouTube.
+
+            📱 Android: baixe o Karavolt.apk e instale. Se o celular pedir, libere "Instalar apps desconhecidos" para o navegador.
+
+            💻 Windows: baixe o Karavolt-Windows.exe e execute. Se o Windows avisar, clique em "Mais informações" e depois em "Executar assim mesmo".
+          files: |
+            arquivos/Karavolt.apk
+            arquivos/Karavolt-Windows.exe
+          overwrite_files: true

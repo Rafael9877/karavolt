@@ -1,0 +1,10 @@
+{
+  "appId": "com.rafael.karavolt",
+  "appName": "Karavolt",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

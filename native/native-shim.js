@@ -2,7 +2,7 @@
 (function () {
   var SITE = 'https://megakaraoke.vercel.app';
   var LOCAL_API = /^(https?:\/\/localhost(:\d+)?)?\/?api\//;
-  var APP_VERSION = 28;
+  var APP_VERSION = 29;
   var RELEASE_URL = 'https://github.com/Rafael9877/karavolt/releases/latest';
 
   var originalFetch = window.fetch;

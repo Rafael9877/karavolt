@@ -596,7 +596,7 @@ function cxToggle(){
 }
 function cxSeek(t){api("PUT","/me/player/seek?position_ms="+Math.round(t*1000))}
 $("#sx").onclick=spBusca;
-spToken().then(t=>{if(t&&SPID.length>=20)$("#st").textContent="Spotify conectado. Digite a música e toque em Buscar no Spotify."});
+spToken().then(t=>{if(t&&SPID.length>=20){$("#st").textContent="Spotify conectado. Digite a música e toque em Buscar no Spotify.";mostrarAvatarSpotify(t)}});
 const H=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const SB_URL="https://ekitpmqlwzxdqrofrcgv.supabase.co",SB_KEY="sb_publishable_vj_tQXfBTDtIuBmdMaeIoQ_24AOmNRx";const DB=SB_URL.startsWith("https");
@@ -744,6 +744,7 @@ if(localStorage.getItem("kv_ban")){localStorage.removeItem("kv_ban");$("#le").te
 const s0=LS("kv_sess",null);
 if(s0&&s0.u)(DB?rpc("kv_chk",{u:s0.u,h:s0.h}):Promise.resolve(!!lusers()[s0.u]&&lusers()[s0.u].h==s0.h)).then(ok=>{if(ok)entra(s0.u,s0.h,s0.adm);else localStorage.removeItem("kv_sess")}).catch(()=>{});
 tick();
+async function mostrarAvatarSpotify(token){try{const r=await fetch("https://api.spotify.com/v1/me",{headers:{Authorization:"Bearer "+token}});if(!r.ok)return;const me=await r.json();const img=me.images&&me.images[0]&&me.images[0].url;if(!img)return;let el=document.getElementById("spotifyAvatar");if(!el){el=document.createElement("img");el.id="spotifyAvatar";el.alt="Foto do perfil";el.style.cssText="position:fixed;top:12px;right:12px;width:44px;height:44px;border-radius:50%;object-fit:cover;z-index:9999;border:2px solid #1db954";document.body.appendChild(el)}el.src=img}catch(e){console.warn("avatar spotify",e)}}
 </script>
 </body>
 </html>

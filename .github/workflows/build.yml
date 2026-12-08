@@ -50,9 +50,9 @@ jobs:
           node native/inject.js index.html native/www/index.html
           cd native
           npm init -y > /dev/null
-          npm install @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6
+          npm install @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6 @capacitor/local-notifications@6
           npx cap add android
-          sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#&\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#&\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
           npx @capacitor/assets generate --android --iconBackgroundColor '#0a0f0c' --iconBackgroundColorDark '#0a0f0c'
 

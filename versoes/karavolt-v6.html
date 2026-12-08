@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050a07">
+<title>KARAVOLT – Karaokê</title>
+<style>
+:root{--g:#1fff6b;--bg:#06100a;--c:#102018;--c2:#183024;--tx:#f2fff6;--mu:#8fb09a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{font-family:system-ui,Roboto,sans-serif;color:var(--tx);min-height:100vh;background:radial-gradient(120% 55% at 50% -8%,#12552a 0,var(--bg) 62%) no-repeat;padding-bottom:150px}
+header{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 6px}
+.logo{font-weight:900;font-size:28px;letter-spacing:-1.5px}
+.logo span{position:relative;display:inline-block}
+.logo .k{animation:ga 3.2s infinite}
+.logo .v{animation:ga 3.2s infinite 1.6s}
+@keyframes ga{0%,40%{color:var(--g);text-shadow:0 0 6px #1fff6b,0 0 22px #1fff6b,0 0 40px #1fff6b88}55%,100%{color:#d9ffe6;text-shadow:none}}
+.logo span::before,.logo span::after{content:"⚡";position:absolute;font-size:15px;opacity:0;filter:hue-rotate(85deg) saturate(2);animation:zp 3.2s infinite}
+.logo .v::before,.logo .v::after{animation-delay:1.6s}
+.logo span::before{left:-10px;top:-9px}
+.logo span::after{right:-8px;bottom:-7px}
+@keyframes zp{0%,40%{opacity:1;transform:scale(1.2) rotate(-10deg)}20%{opacity:.35;transform:scale(.8)}55%,100%{opacity:0}}
+@keyframes bz{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.3) rotate(-10deg)}50%{transform:scale(.9) rotate(6deg)}75%{transform:scale(1.2) rotate(-4deg)}}
+header svg{width:26px;height:26px;fill:var(--g);filter:drop-shadow(0 0 8px #1fff6b);animation:bz 1.1s infinite}
+main{padding:0 16px}
+.v{display:none}.v.on{display:block}
+h2{font-size:22px;margin:14px 0 10px}
+.sb{display:flex;gap:8px;margin:12px 0}
+.sb input{flex:1;min-width:0;border:2px solid transparent;background:var(--c2);color:var(--tx);border-radius:999px;padding:14px 18px;font-size:16px;outline:0}
+.sb input:focus{border-color:var(--g)}
+.btn{border:0;background:var(--g);color:#032b10;font-weight:800;border-radius:999px;padding:0 22px;font-size:16px;cursor:pointer;box-shadow:0 0 20px #1fff6b55}
+.btn:active{transform:scale(.96)}
+.mu{color:var(--mu);font-size:14px}
+.it{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px}
+.it:active{background:var(--c2)}
+.cv{width:54px;height:54px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:22px;color:#042;flex:none}
+.it div:nth-child(2){min-width:0;flex:1}
+.t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd{font-size:11px;font-weight:800;border-radius:6px;padding:3px 7px;background:var(--g);color:#032b10;flex:none}
+.bd.p{background:var(--c2);color:var(--mu)}
+.pt h2{margin:6px 0 0;font-size:24px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.ch{border:1px solid #2c5a3d;background:var(--c);color:var(--tx);border-radius:999px;padding:10px 14px;font-size:14px;text-decoration:none;cursor:pointer}
+.ch:active{background:var(--c2)}
+#ly{position:relative;height:52vh;overflow-y:auto;padding:24vh 4px;scroll-behavior:smooth;scrollbar-width:none}
+#ly::-webkit-scrollbar{display:none}
+.l{font-size:27px;font-weight:800;line-height:1.25;color:#355a43;padding:9px 0;transition:color .25s,transform .25s;transform-origin:left;cursor:pointer}
+.l.pa{color:#18b84f}
+.l.on{color:#fff;transform:scale(1.04)}
+.l.on .w.f{color:var(--g);text-shadow:0 0 16px #1fff6b88}
+.bar{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));background:linear-gradient(#06100a00,#06100a 30%);padding:18px 18px 8px;display:none}
+.bar.on{display:block}
+.bar input[type=range]{width:100%;accent-color:var(--g)}
+.tm{display:flex;justify-content:space-between;font-size:12px;color:var(--mu)}
+.ct{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:6px}
+.ct button{border:0;background:none;color:var(--tx);font-size:15px;font-weight:700;cursor:pointer}
+.pl{width:62px;height:62px;border-radius:50%;background:var(--g)!important;color:#032b10!important;font-size:26px!important;box-shadow:0 0 28px #1fff6b88}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#050a07f2;border-top:1px solid #1b3a28;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:12px 0;font-size:13px;font-weight:700;cursor:pointer}
+nav button.on{color:var(--g)}
+nav span{display:block;font-size:20px}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>
+<div class="logo"><span class="k">KARA</span><span class="v">VOLT</span></div>
+</header>
+<main>
+<section id="v1" class="v on">
+<h2>O que vamos cantar?</h2>
+<div class="sb"><input id="q" placeholder="Música ou artista" enterkeyhint="search"><button class="btn" id="go">Buscar</button></div>
+<button class="ch" id="sx">🎧 Buscar no Spotify (música completa)</button>
+<div class="sb"><input id="yl" placeholder="Link do YouTube (música completa)"><button class="btn" id="yg">Achar</button></div>
+<div class="sb"><input id="sl" placeholder="Link do Spotify (30s sem Premium)"><button class="btn" id="sg">Achar</button></div>
+<div class="mu" id="st">Digite o nome da música e toque em Buscar.</div>
+<div id="rs"></div>
+</section>
+<section id="v2" class="v">
+<div class="pt"><h2 id="tt">Nenhuma música</h2><div class="mu" id="ar">Escolha uma música na aba Buscar.</div></div>
+<div class="row">
+<label class="ch">🎵 Usar meu áudio<input id="fi" type="file" accept="audio/*" hidden></label>
+<a class="ch" id="sp" target="_blank" rel="noopener">Abrir no Spotify</a>
+</div>
+<div class="mu" id="md">Sem áudio, a letra roda no relógio: toque em ▶ junto com a música em outro app.</div>
+<div id="emb"></div>
+<div id="ly"></div>
+</section>
+</main>
+<div class="bar" id="bar">
+<input type="range" id="sk" min="0" max="100" step="0.1" value="0">
+<div class="tm"><span id="t1">0:00</span><span id="t2">0:00</span></div>
+<div class="ct2"><button id="m">−0,5s</button><button class="pl" id="pp">▶</button><button id="p">+0,5s</button></div>
+</div>
+<nav>
+<button id="n1" class="on"><span>🔍</span>Buscar</button>
+<button id="n2"><span>🎤</span>Cantar</button>
+</nav>
+<audio id="au"></audio>
+<script src="https://www.youtube.com/iframe_api" async></script>
+<script>window.onSpotifyIframeApiReady=a=>{window.IFA=a}</script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+<script>
+const $=s=>document.querySelector(s),au=$("#au");
+let cx=null,cxT=null,yt=null,useYt=false,pendYt=null,pendSp=null,lines=[],cur=-1,play=false,base=0,t0=0,off=0,dur=100,useAud=false,sp=null,spPos=0,spT=0,spPaused=true,useSp=false;
+const fm=s=>{s=Math.max(0,s|0);return(s/60|0)+":"+String(s%60).padStart(2,"0")};
+function tab(n){$("#v1").classList.toggle("on",n==1);$("#v2").classList.toggle("on",n==2);$("#n1").classList.toggle("on",n==1);$("#n2").classList.toggle("on",n==2);$("#bar").classList.toggle("on",n==2&&lines.length>0)}
+$("#n1").onclick=()=>tab(1);$("#n2").onclick=()=>tab(2);
+async function busca(msg){
+ const q=$("#q").value.trim();if(!q)return;
+ $("#st").textContent="Buscando…";$("#rs").textContent="";
+ try{
+  const r=await fetch("https://lrclib.net/api/search?q="+encodeURIComponent(q));
+  const d=(await r.json()).filter(x=>x.syncedLyrics||x.plainLyrics).slice(0,30);
+  $("#st").textContent=d.length?(typeof msg=="string"?msg:d.length+" resultados"):"Nada encontrado. Tente outro nome.";
+  d.forEach(x=>{
+   const h=(x.trackName.length*37+x.artistName.length*11)%50+120;
+   const e=document.createElement("div");e.className="it";
+   e.innerHTML='<div class="cv"></div><div><div class="t"></div><div class="mu"></div></div><span class="bd"></span>';
+   const cv=e.children[0];cv.textContent=x.trackName[0].toUpperCase();cv.style.background="linear-gradient(135deg,hsl("+h+",95%,58%),hsl("+(h+25)+",90%,38%))";
+   e.querySelector(".t").textContent=x.trackName;
+   e.querySelector(".mu").textContent=x.artistName+" · "+fm(x.duration);
+   const b=e.querySelector(".bd");b.textContent=x.syncedLyrics?"SINCRONIZADA":"SÓ TEXTO";if(!x.syncedLyrics)b.classList.add("p");
+   e.onclick=()=>{abrir(x);if(pendSp)ligaSp(pendSp);else if(pendYt)ligaYt(pendYt)};$("#rs").appendChild(e);
+  });
+ }catch(e){$("#st").textContent="Não deu para buscar agora. Verifique a internet e tente de novo."}
+}
+$("#go").onclick=()=>{pendSp=null;pendYt=null;busca()};$("#q").onkeydown=e=>{if(e.key=="Enter"){pendSp=null;pendYt=null;busca()}};
+function parse(s){
+ const o=[];
+ s.split("\n").forEach(l=>{
+  const m=l.match(/^((?:\[\d+:\d+(?:\.\d+)?\])+)(.*)$/);if(!m)return;
+  const x=m[2].trim()||"♪";
+  m[1].match(/\[\d+:\d+(?:\.\d+)?\]/g).forEach(t=>{const [a,b]=t.slice(1,-1).split(":");o.push({t:+a*60+ +b,x})});
+ });
+ return o.sort((a,b)=>a.t-b.t);
+}
+function abrir(x){
+ stop();useAud=false;limpa();au.removeAttribute("src");off=0;base=0;cur=-1;
+ $("#tt").textContent=x.trackName;$("#ar").textContent=x.artistName;
+ $("#sp").href="https://open.spotify.com/search/"+encodeURIComponent(x.trackName+" "+x.artistName);
+ dur=x.duration||200;const sk=$("#sk");sk.max=dur;sk.value=0;
+ const ly=$("#ly");ly.textContent="";ly.scrollTop=0;
+ if(x.syncedLyrics){lines=parse(x.syncedLyrics);$("#md").textContent="Sem áudio, a letra roda no relógio: toque em ▶ junto com a música em outro app."}
+ else{lines=[];$("#md").textContent="Esta música só tem a letra em texto, sem sincronização."}
+ const src=lines.length?lines:x.plainLyrics.split("\n").map(z=>({t:-1,x:z.trim()}));
+ src.forEach((L,i)=>{
+  const d=document.createElement("div");d.className="l";
+  const w=L.x.split(" ");let n=0;const tot=L.x.length||1;
+  w.forEach((z,j)=>{const s=document.createElement("span");s.className="w";s.textContent=z+(j<w.length-1?" ":"");s.dataset.f=n/tot;n+=z.length+1;d.appendChild(s)});
+  if(L.t>=0)d.onclick=()=>seek(L.t);
+  ly.appendChild(d);
+ });
+ $("#t2").textContent=fm(dur);
+ tab(2);
+}
+const now=()=>useYt?(yt&&yt.getCurrentTime?yt.getCurrentTime():0):useSp?spPos+(spPaused?0:(performance.now()-spT)/1000):useAud?au.currentTime:(play?base+(performance.now()-t0)/1000:base);
+function seek(t){t=Math.max(0,t);if(useYt){if(yt)yt.seekTo(t,true);return}if(useSp){if(cx)cxSeek(t);else if(sp)sp.seek(t);spPos=t;spT=performance.now();return}if(useAud)au.currentTime=t;else{base=t;t0=performance.now()}}
+function stop(){play=false;au.pause();try{if(useYt&&yt)yt.pauseVideo()}catch(e){}base=now();$("#pp").textContent="▶"}
+function toggle(){
+ if(!lines.length)return;
+ if(useYt){if(yt){yt.getPlayerState()==1?yt.pauseVideo():yt.playVideo()}return}
+ if(useSp){if(cx)cxToggle();else if(sp)sp.togglePlay();return}
+ if(useAud){if(au.paused){au.play();play=true}else{au.pause();play=false}}
+ else{if(play){base=now();play=false}else{t0=performance.now();play=true}}
+ $("#pp").textContent=play?"❚❚":"▶";
+}
+$("#pp").onclick=toggle;
+$("#m").onclick=()=>{off-=.5;$("#m").textContent="−0,5s";};
+$("#p").onclick=()=>{off+=.5};
+$("#sk").oninput=e=>seek(+e.target.value);
+$("#fi").onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ stop();limpa();au.src=URL.createObjectURL(f);useAud=true;
+ au.onloadedmetadata=()=>{dur=au.duration;$("#sk").max=dur;$("#t2").textContent=fm(dur)};
+ au.onended=()=>{play=false;$("#pp").textContent="▶"};
+ $("#md").textContent="Tocando o seu áudio: a letra acompanha sozinha. Use −0,5s e +0,5s para ajustar.";
+};
+function tick(){
+ if(lines.length){
+  const t=now()+off;
+  let i=-1;for(let k=0;k<lines.length;k++){if(lines[k].t<=t)i=k;else break}
+  const els=$("#ly").children;
+  if(i!=cur){
+   cur=i;
+   for(let k=0;k<els.length;k++){els[k].classList.toggle("on",k==i);els[k].classList.toggle("pa",k<i)}
+   if(i>=0){const e=els[i],ly=$("#ly");ly.scrollTo({top:e.offsetTop-ly.clientHeight/2+e.clientHeight/2})}
+  }
+  if(i>=0){
+   const L=lines[i],nx=lines[i+1]?lines[i+1].t:L.t+4;
+   const p=Math.min(1,(t-L.t)/Math.min(Math.max(nx-L.t,.5),7));
+   els[i].querySelectorAll(".w").forEach(w=>w.classList.toggle("f",+w.dataset.f<=p));
+  }
+  $("#sk").value=now();$("#t1").textContent=fm(now());
+ }
+ requestAnimationFrame(tick);
+}
+function limpa(){cx=null;clearInterval(cxT);useSp=false;useYt=false;try{if(sp)sp.destroy()}catch(e){}try{if(yt)yt.destroy()}catch(e){}sp=null;yt=null;$("#emb").textContent=""}
+async function achaYt(){
+ const m=$("#yl").value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+ if(!m){$("#st").textContent="Cole o link do vídeo do YouTube.";return}
+ pendYt=m[1];pendSp=null;$("#st").textContent="Lendo o vídeo…";$("#rs").textContent="";
+ try{
+  const o=await(await fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+m[1]))).json();
+  $("#q").value=o.title.replace(/[\(\[].*?[\)\]]/g,"").replace(/official|video|lyrics|lyric|audio|\bhd\b|4k/gi,"").replace(/\s+/g," ").trim();
+  await busca("Toque na música certa para cantar:");
+ }catch(e){$("#st").textContent="Não consegui ler o vídeo. Digite o nome da música no campo de cima e toque em Buscar.";pendYt=null}
+}
+function ligaYt(id){
+ if(!(window.YT&&YT.Player)){$("#md").textContent="O player do YouTube ainda está carregando. Tente de novo.";return}
+ stop();limpa();useAud=false;au.removeAttribute("src");
+ const el=document.createElement("div");$("#emb").appendChild(el);
+ yt=new YT.Player(el,{videoId:id,width:"100%",height:210,playerVars:{playsinline:1,rel:0},events:{
+  onReady:e=>{useYt=true;dur=e.target.getDuration()||dur;$("#sk").max=dur;$("#t2").textContent=fm(dur)},
+  onStateChange:e=>{$("#pp").textContent=e.data==1?"❚❚":"▶";if(e.data==1&&yt){const d=yt.getDuration();if(d){dur=d;$("#sk").max=d;$("#t2").textContent=fm(d)}}}
+ }});
+ $("#md").textContent="Toque no play do vídeo. A letra acompanha sozinha. Se estiver adiantada ou atrasada, use −0,5s e +0,5s.";
+}
+$("#yg").onclick=achaYt;
+async function achaSp(){
+ const m=$("#sl").value.match(/track\/([A-Za-z0-9]+)/);
+ if(!m){$("#st").textContent="Cole o link da música do Spotify (Compartilhar, Copiar link).";return}
+ pendSp=m[1];pendYt=null;$("#st").textContent="Lendo a música…";$("#rs").textContent="";
+ try{
+  const o=await(await fetch("https://open.spotify.com/oembed?url="+encodeURIComponent("https://open.spotify.com/track/"+m[1]))).json();
+  $("#q").value=o.title;await busca("Toque na versão com o mesmo artista da sua música:");
+ }catch(e){$("#st").textContent="Não consegui ler o nome. Digite o nome da música no campo de cima e toque em Buscar.";pendSp=null}
+}
+function ligaSp(id){
+ if(!window.IFA){$("#md").textContent="O player do Spotify ainda está carregando. Tente de novo.";return}
+ stop();limpa();useAud=false;au.removeAttribute("src");
+ const el=document.createElement("div");$("#emb").appendChild(el);
+ window.IFA.createController(el,{uri:"spotify:track:"+id,width:"100%",height:90},c=>{
+  sp=c;useSp=true;
+  c.addListener("playback_update",e=>{const d=e.data;spPos=d.position/1000;spT=performance.now();spPaused=d.isPaused;if(d.duration){dur=d.duration/1000;$("#sk").max=dur;$("#t2").textContent=fm(dur)}$("#pp").textContent=d.isPaused?"▶":"❚❚"});
+ });
+ $("#md").textContent="Toque no play do Spotify. A letra acompanha sozinha. Use −0,5s e +0,5s para ajustar.";
+}
+$("#sg").onclick=achaSp;
+const SPID="COLE_AQUI";
+async function spLogin(){
+ const A="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+ const v=[...crypto.getRandomValues(new Uint8Array(48))].map(b=>A[b%62]).join("");
+ localStorage.setItem("cv",v);
+ const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));
+ const c=btoa(String.fromCharCode(...new Uint8Array(h))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+ location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:SPID,response_type:"code",redirect_uri:location.origin+"/",code_challenge_method:"S256",code_challenge:c,scope:"user-modify-playback-state user-read-playback-state"});
+}
+async function spToken(){
+ const code=new URLSearchParams(location.search).get("code");
+ if(code){
+  history.replaceState({},"",location.pathname);
+  try{
+   const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:SPID,grant_type:"authorization_code",code,redirect_uri:location.origin+"/",code_verifier:localStorage.getItem("cv")||""})});
+   const d=await r.json();
+   if(d.access_token){localStorage.setItem("ct2",d.access_token);localStorage.setItem("cx2",Date.now()+d.expires_in*1000-60000)}
+  }catch(e){}
+ }
+ return Date.now()<+localStorage.getItem("cx2")?localStorage.getItem("ct2"):null;
+}
+async function spBusca(){
+ const q=$("#q").value.trim();
+ if(SPID=="COLE_AQUI"){$("#st").textContent="Falta colocar o Client ID do Spotify no site.";return}
+ if(!q){$("#st").textContent="Digite a música no campo de cima e toque de novo.";return}
+ const t=await spToken();if(!t)return spLogin();
+ $("#st").textContent="Buscando no Spotify…";$("#rs").textContent="";
+ try{
+  const r=await fetch("https://api.spotify.com/v1/search?type=track&limit=10&q="+encodeURIComponent(q),{headers:{Authorization:"Bearer "+t}});
+  if(r.status==401){localStorage.removeItem("cx2");return spLogin()}
+  const d=(await r.json()).tracks.items;
+  $("#st").textContent=d.length?"Toque na música para cantar:":"Nada encontrado.";
+  d.forEach(k=>{
+   const e=document.createElement("div");e.className="it";
+   e.innerHTML='<img class="cv" alt=""><div><div class="t"></div><div class="mu"></div></div><span class="bd">COMPLETA</span>';
+   const im=k.album.images.length?k.album.images[k.album.images.length-1].url:"";if(im)e.children[0].src=im;
+   e.querySelector(".t").textContent=k.name;
+   e.querySelector(".mu").textContent=k.artists.map(a=>a.name).join(", ")+" · "+fm(k.duration_ms/1000);
+   e.onclick=()=>cantaSp(k);$("#rs").appendChild(e);
+  });
+ }catch(e){$("#st").textContent="Não deu para buscar no Spotify agora. Tente de novo."}
+}
+async function cantaSp(k){
+ $("#st").textContent="Buscando a letra…";
+ const a=k.artists[0].name,n=k.name,du=Math.round(k.duration_ms/1000);let x=null;
+ try{const r=await fetch("https://lrclib.net/api/get?track_name="+encodeURIComponent(n)+"&artist_name="+encodeURIComponent(a)+"&duration="+du);if(r.ok)x=await r.json()}catch(e){}
+ if(!x||!(x.syncedLyrics||x.plainLyrics)){try{const l=await(await fetch("https://lrclib.net/api/search?q="+encodeURIComponent(n+" "+a))).json();x=l.find(z=>z.syncedLyrics)||l.find(z=>z.plainLyrics)||null}catch(e){}}
+ if(!x){$("#st").textContent="Não achei a letra dessa música. Tente outra.";return}
+ x.trackName=n;x.artistName=a;x.duration=du;abrir(x);ligaCx(k.id);
+}
+async function api(m,p,b){
+ const t=await spToken();if(!t){spLogin();throw 0}
+ return fetch("https://api.spotify.com/v1"+p,{method:m,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});
+}
+async function ligaCx(id){
+ stop();limpa();useAud=false;au.removeAttribute("src");
+ cx=id;useSp=true;spPaused=true;spPos=0;spT=performance.now();
+ $("#md").textContent="Mandando a música para o seu Spotify…";
+ try{
+  const body={uris:["spotify:track:"+id]};
+  let r=await api("PUT","/me/player/play",body);
+  if(r.status==404){
+   const d=await(await api("GET","/me/player/devices")).json();
+   const dv=(d.devices||[]).find(z=>z.type=="Smartphone")||(d.devices||[])[0];
+   if(!dv){$("#md").textContent="Não achei o Spotify aberto. Abra o app do Spotify no celular, toque em qualquer música, volte aqui e escolha a música de novo.";cx=null;useSp=false;return}
+   r=await api("PUT","/me/player/play?device_id="+dv.id,body);
+  }
+  if(r.status==403){$("#md").textContent="O Spotify não deixou controlar a música. Confira se a conta é Premium e se o seu e-mail está liberado no app do Spotify Developers.";cx=null;useSp=false;return}
+  if(r.status>=300){$("#md").textContent="O Spotify respondeu com erro ("+r.status+"). Tente de novo.";cx=null;useSp=false;return}
+  spPos=0;spT=performance.now();spPaused=false;$("#pp").textContent="❚❚";
+  $("#md").textContent="Tocando a música completa pelo seu Spotify. A letra acompanha. Se estiver fora do tempo, use −0,5s e +0,5s.";
+  cxT=setInterval(cxPoll,2000);
+ }catch(e){}
+}
+async function cxPoll(){
+ try{
+  const r=await api("GET","/me/player");if(r.status!=200)return;
+  const d=await r.json();if(!d.item||d.item.id!=cx)return;
+  spPos=d.progress_ms/1000;spT=performance.now();spPaused=!d.is_playing;
+  $("#pp").textContent=d.is_playing?"❚❚":"▶";
+  dur=d.item.duration_ms/1000;$("#sk").max=dur;$("#t2").textContent=fm(dur);
+ }catch(e){}
+}
+function cxToggle(){
+ const p=now();
+ if(spPaused){api("PUT","/me/player/play");spPaused=false}else{api("PUT","/me/player/pause");spPaused=true}
+ spPos=p;spT=performance.now();$("#pp").textContent=spPaused?"▶":"❚❚";
+}
+function cxSeek(t){api("PUT","/me/player/seek?position_ms="+Math.round(t*1000))}
+$("#sx").onclick=spBusca;
+spToken().then(t=>{if(t&&SPID!="COLE_AQUI")$("#st").textContent="Spotify conectado. Digite a música e toque em Buscar no Spotify."});
+tick();
+</script>
+</body>
+</html>

@@ -54,6 +54,7 @@ jobs:
           npx cap add android
           sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#&\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#0a0f0c' --iconBackgroundColorDark '#0a0f0c'
 
       - name: Gera o APK
         working-directory: native/android

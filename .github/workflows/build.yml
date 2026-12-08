@@ -111,11 +111,11 @@ jobs:
           tag_name: latest
           name: Karavolt (última versão)
           body: |
-            ⚡ Karavolt: karaokê com letras sincronizadas, duelo com amigos, nota por voz e busca no YouTube.
+            Karavolt é um app de karaokê com letras sincronizadas, duelo entre amigos, nota de canto e busca no YouTube.
 
-            📱 Android: baixe o Karavolt.apk e instale. Se o celular pedir, libere "Instalar apps desconhecidos" para o navegador.
+            Android: baixe o Karavolt.apk e instale. Se o sistema pedir, libere a instalação de apps desconhecidos para o navegador.
 
-            💻 Windows: baixe o Karavolt-Windows.exe e execute. Se o Windows avisar, clique em "Mais informações" e depois em "Executar assim mesmo".
+            Windows: baixe o Karavolt-Windows.exe e execute. Se aparecer um aviso, clique em Mais informações e depois em Executar assim mesmo.
           files: |
             arquivos/Karavolt.apk
             arquivos/Karavolt-Windows.exe

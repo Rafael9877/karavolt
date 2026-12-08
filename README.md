@@ -1,4 +1,4 @@
-# ⚡ Karavolt
+# Karavolt
 
 App de karaokê para celular e navegador, com letras sincronizadas, duelo entre amigos e nota por voz.
 

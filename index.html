@@ -745,6 +745,178 @@ const s0=LS("kv_sess",null);
 if(s0&&s0.u)(DB?rpc("kv_chk",{u:s0.u,h:s0.h}):Promise.resolve(!!lusers()[s0.u]&&lusers()[s0.u].h==s0.h)).then(ok=>{if(ok)entra(s0.u,s0.h,s0.adm);else localStorage.removeItem("kv_sess")}).catch(()=>{});
 tick();
 async function mostrarAvatarSpotify(token){try{const r=await fetch("https://api.spotify.com/v1/me",{headers:{Authorization:"Bearer "+token}});if(!r.ok)return;const me=await r.json();const img=me.images&&me.images[0]&&me.images[0].url;if(!img)return;let el=document.getElementById("spotifyAvatar");if(!el){el=document.createElement("img");el.id="spotifyAvatar";el.alt="Foto do perfil";el.style.cssText="position:fixed;top:12px;right:12px;width:44px;height:44px;border-radius:50%;object-fit:cover;z-index:9999;border:2px solid #1db954";document.body.appendChild(el)}el.src=img}catch(e){console.warn("avatar spotify",e)}}
+
+
+/* ===== Cantar pra IA: nota por afinação, letra cantada e entrada na hora ===== */
+(function(){
+  const NOTAS=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  const $$=id=>document.getElementById(id);
+  let K=null;
+
+  function kvcAcha(buf,sr){
+    let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
+    const rms=Math.sqrt(s/buf.length);
+    if(rms<0.012)return {rms:rms,f:0};
+    const W=1024,minL=Math.floor(sr/1000),maxL=Math.ceil(sr/70);
+    const c=new Float32Array(maxL+2);let best=0;
+    for(let l=minL;l<=maxL;l++){
+      let num=0,d1=0,d2=0;
+      for(let i=0;i<W;i++){const a=buf[i],b=buf[i+l];num+=a*b;d1+=a*a;d2+=b*b}
+      c[l]=num/Math.sqrt(d1*d2+1e-9);
+      if(c[l]>best)best=c[l];
+    }
+    if(best<0.8)return {rms:rms,f:0};
+    let lag=-1;
+    for(let l=minL+1;l<maxL;l++){
+      if(c[l]>=0.9*best&&c[l]>c[l-1]&&c[l]>=c[l+1]){lag=l;break}
+    }
+    if(lag<0)return {rms:rms,f:0};
+    const y1=c[lag-1],y2=c[lag],y3=c[lag+1],den=y1-2*y2+y3;
+    const T=lag+(den!==0?0.5*(y1-y3)/den:0);
+    return {rms:rms,f:sr/T};
+  }
+
+  function criaPainel(){
+    if($$("kvcPainel"))return;
+    const p=document.createElement("div");
+    p.id="kvcPainel";
+    p.style.cssText="position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:rgba(4,10,7,.96);color:#eafff1;font-family:system-ui,sans-serif;text-align:center";
+    p.innerHTML='<div style="font-size:22px;font-weight:800">🎤 Cantar pra IA</div>'
+      +'<div id="kvcMsg" style="opacity:.85;max-width:320px;min-height:44px"></div>'
+      +'<div id="kvcNota" style="font-size:64px;font-weight:900;color:#1fff6b;text-shadow:0 0 18px #1fff6b">--</div>'
+      +'<div style="width:min(300px,80vw);height:10px;border-radius:6px;background:#0f2a1a;overflow:hidden"><div id="kvcBar" style="height:100%;width:0%;background:linear-gradient(90deg,#1fff6b,#ffffff)"></div></div>'
+      +'<div id="kvcRes" style="max-width:320px;line-height:1.6;font-size:15px"></div>'
+      +'<div style="display:flex;gap:10px;margin-top:6px"><button id="kvcGo" style="padding:12px 22px;border:0;border-radius:999px;background:#1fff6b;color:#03210f;font-weight:800;font-size:16px">Começar</button><button id="kvcX" style="padding:12px 18px;border:1px solid #1fff6b;border-radius:999px;background:transparent;color:#eafff1;font-size:15px">Fechar</button></div>';
+    document.body.appendChild(p);
+    $$("kvcGo").onclick=function(){if(K&&K.on)parar();else comecar()};
+    $$("kvcX").onclick=function(){if(K&&K.on)parar();p.style.display="none"};
+  }
+
+  function relogio(){return K.songMode?now()+off:(performance.now()-K.t0)/1000}
+
+  async function comecar(){
+    const msg=$$("kvcMsg");
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent="Este app não liberou o microfone. Atualiza o app e tenta de novo.";return}
+    const ctx=new AC();ctx.resume();
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      const an=ctx.createAnalyser();an.fftSize=2048;
+      ctx.createMediaStreamSource(stream).connect(an);
+      const songMode=lines.length>0&&lines[0].t>=0;
+      K={on:true,songMode:songMode,stream:stream,ctx:ctx,an:an,buf:new Float32Array(2048),frames:[],t0:performance.now(),lastT:-1,lastMudou:performance.now(),moveu:false,pausado:false};
+      K.timer=setInterval(amostra,50);
+      $$("kvcGo").textContent="Parar";
+      $$("kvcRes").textContent="";
+      msg.textContent=songMode?"Dá play na música e canta junto com a letra. Quando a música acabar, eu avalio.":"Sem letra sincronizada: canta livre por 30 segundos que eu avalio.";
+    }catch(e){
+      ctx.close();
+      msg.textContent="Não consegui usar o microfone. Confirma a permissão de microfone pro app e tenta de novo.";
+    }
+  }
+
+  function amostra(){
+    if(!K||!K.on)return;
+    const t=relogio(),agora=performance.now();
+    if(Math.abs(t-K.lastT)>0.001){K.lastT=t;K.lastMudou=agora;K.moveu=true}
+    if(K.songMode){
+      if(t>lines[lines.length-1].t+6){parar();return}
+      if(!K.moveu&&agora-K.t0>20000){$$("kvcMsg").textContent="A música não tocou. Dá play e tenta de novo.";parar();return}
+    }else if(t>=30){parar();return}
+    K.an.getFloatTimeDomainData(K.buf);
+    const p=kvcAcha(K.buf,K.ctx.sampleRate);
+    $$("kvcBar").style.width=Math.min(100,p.rms*900)+"%";
+    if(agora-K.lastMudou>700){
+      if(!K.pausado){K.pausado=true;$$("kvcMsg").textContent="Música parada. Dá play pra eu continuar ouvindo."}
+      return;
+    }
+    if(K.pausado){K.pausado=false;$$("kvcMsg").textContent="Ouvindo você… canta!"}
+    const v=p.f>0;
+    let cents=0;
+    if(v){
+      const m=69+12*Math.log2(p.f/440),n=Math.round(m);
+      cents=(m-n)*100;
+      $$("kvcNota").textContent=NOTAS[((n%12)+12)%12]+(Math.floor(n/12)-1);
+      $$("kvcRes").textContent="Desvio agora: "+(cents>=0?"+":"")+Math.round(cents)+" centavos";
+    }else{
+      $$("kvcNota").textContent="--";
+    }
+    K.frames.push({t:t,v:v,c:cents});
+  }
+
+  function parar(){
+    if(!K)return;
+    const s=K;K=null;
+    clearInterval(s.timer);
+    s.stream.getTracks().forEach(function(tr){tr.stop()});
+    s.ctx.close();
+    $$("kvcGo").textContent="Começar";
+    $$("kvcBar").style.width="0%";
+    avalia(s);
+  }
+
+  function avalia(s){
+    const msg=$$("kvcMsg"),res=$$("kvcRes"),F=s.frames;
+    const voz=F.filter(function(f){return f.v});
+    if(voz.length<5){msg.textContent="Não ouvi voz suficiente. Chega mais perto do microfone e tenta de novo.";$$("kvcNota").textContent="--";res.textContent="";return}
+    const desvio=voz.reduce(function(a,f){return a+Math.abs(f.c)},0)/voz.length;
+    const afin=Math.max(0,Math.min(100,100-desvio*2));
+    let presenca=0,ritmo=0,nota,linha;
+    if(s.songMode){
+      const ini=F[0].t,fim=F[F.length-1].t;
+      let total=0,cantadas=0,naHora=0;
+      lines.forEach(function(L,i){
+        if(L.t<ini||L.t>fim)return;
+        total++;
+        const a=L.t,b=lines[i+1]?lines[i+1].t:a+4;
+        const vw=voz.filter(function(f){return f.t>=a&&f.t<b});
+        if(vw.length>=3){cantadas++;if(vw[0].t>=a-0.5&&vw[0].t<=a+1.2)naHora++}
+      });
+      presenca=total?cantadas/total:0;
+      ritmo=cantadas?naHora/cantadas:0;
+      nota=Math.round(presenca*45+afin*0.35+ritmo*20);
+      linha="Letra cantada: "+Math.round(presenca*100)+"% · Entrada na hora: "+Math.round(ritmo*100)+"%";
+    }else{
+      let com=0;
+      for(let k=0;k<30;k++){if(voz.filter(function(f){return f.t>=k&&f.t<k+1}).length>=3)com++}
+      presenca=com/30;
+      nota=Math.round(presenca*50+afin*0.5);
+      linha="Modo livre (30 s) · Cantou "+Math.round(presenca*100)+"% do tempo";
+    }
+    const frases=[[90,"Show! Você arrasou 🎤"],[75,"Muito bem! A IA aprovou 👏"],[55,"Tá no caminho, falta afinar um pouco"],[0,"Bora treinar: foca na afinação e na entrada da letra"]];
+    let txt=frases[frases.length-1][1];
+    for(const [min,t] of frases){if(nota>=min){txt=t;break}}
+    const melhor=Math.max(nota,Number(localStorage.getItem("kvcMelhor"))||0);
+    localStorage.setItem("kvcMelhor",String(melhor));
+    const est=Math.round(nota/20);
+    $$("kvcNota").textContent=String(nota);
+    msg.textContent=txt;
+    res.innerHTML="<div style='font-size:26px;letter-spacing:4px;color:#ffd84d'>"+"★".repeat(est)+"☆".repeat(5-est)+"</div>"
+      +"<div>"+linha+"</div>"
+      +"<div>Afinação: "+Math.round(afin)+" · desvio médio "+Math.round(desvio)+" centavos</div>"
+      +"<div style='opacity:.7'>Melhor nota neste celular: "+melhor+"</div>";
+  }
+
+  function ligaBotao(){
+    const ly=$$("ly");
+    if(!ly||$$("kvcAbrir"))return;
+    const b=document.createElement("button");
+    b.id="kvcAbrir";b.className="ch";
+    b.textContent="🎤 Cantar pra IA (nota)";
+    b.style.borderColor="#1fff6b";
+    b.onclick=function(){
+      criaPainel();
+      $$("kvcPainel").style.display="flex";
+      $$("kvcNota").textContent="--";
+      $$("kvcRes").textContent="";
+      $$("kvcMsg").textContent=lines.length&&lines[0].t>=0?"Dá play na música e canta junto com a letra.":"Sem letra sincronizada: canta livre por 30 segundos que eu avalio.";
+    };
+    ly.parentNode.insertBefore(b,ly);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ligaBotao);
+  else ligaBotao();
+})();
+
 </script>
 </body>
 </html>
